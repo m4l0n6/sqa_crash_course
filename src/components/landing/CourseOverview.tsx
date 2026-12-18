@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   Sun,
   Moon,
+  Zap,
 } from "lucide-react"
 import {
   ALL_SECTIONS,
@@ -48,10 +49,13 @@ interface CourseOverviewProps {
     nextIncompleteId: string
   }
   isSectionUnlocked: (sectionId: string) => boolean
+  xp: number
+  rankTitle: string
   isDark: boolean
   onToggleTheme: () => void
   onStartLearning: (sectionId?: string) => void
   onOpenTextbook: (slide?: number) => void
+  onOpenArena: () => void
 }
 
 const LOOP_STEPS = [
@@ -64,10 +68,13 @@ export function CourseOverview({
   progressState,
   stats,
   isSectionUnlocked,
+  xp,
+  rankTitle,
   isDark,
   onToggleTheme,
   onStartLearning,
   onOpenTextbook,
+  onOpenArena,
 }: CourseOverviewProps) {
   const [loopActiveIdx, setLoopActiveIdx] = useState<number>(2)
   const [loopPaused, setLoopPaused] = useState<boolean>(false)
@@ -105,6 +112,13 @@ export function CourseOverview({
             </a>
             <button
               type="button"
+              onClick={onOpenArena}
+              className="hover:text-foreground transition-colors cursor-pointer text-primary font-semibold flex items-center gap-1"
+            >
+              <Zap className="h-3.5 w-3.5" /> Ôn thi cấp tốc
+            </button>
+            <button
+              type="button"
               onClick={() => onOpenTextbook(1)}
               className="hover:text-foreground transition-colors cursor-pointer"
             >
@@ -122,11 +136,16 @@ export function CourseOverview({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => onOpenTextbook(1)}
-              className="hidden sm:inline-flex h-10 px-3.5 text-xs font-medium gap-1.5 sqa-btn-press"
+              onClick={onOpenArena}
+              className="hidden sm:inline-flex h-10 px-3.5 text-xs font-medium gap-1.5 border-primary/45 text-primary hover:bg-primary/10 sqa-btn-press"
             >
-              <FileText className="h-3.5 w-3.5 text-primary" />
-              <span>Xem giáo trình</span>
+              <Zap className="h-3.5 w-3.5" />
+              <span>Đấu trường Ôn thi</span>
+              {xp > 0 && (
+                <Badge variant="secondary" className="font-mono text-[10px] px-1.5 h-4">
+                  {xp} XP
+                </Badge>
+              )}
             </Button>
             <Button
               variant="outline"
@@ -164,27 +183,36 @@ export function CourseOverview({
                 </h1>
 
                 <p className="text-base sm:text-lg leading-[1.6] text-muted-foreground max-w-[46ch]">
-                  Học tuần tự trọn bộ 7 chương giáo trình ĐBCLPM theo từng phần nhỏ, kết hợp sơ đồ
-                  minh họa, trắc nghiệm nhanh và bài tự luận ngắn có rubric đối chiếu.
+                  Học tuần tự trọn bộ 8 chương ôn thi cuối kỳ (394 slide RIPT + Chương 8 Chuẩn/CMMI/ISTQB),
+                  kèm Đấu trường Game hóa luyện đề 8,0đ và Phiếu S-School 0,8đ ngay trong hôm nay.
                 </p>
 
-                <div className="flex flex-col sm:flex-row gap-3 pt-1">
+                <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-1">
                   <Button
                     size="lg"
-                    onClick={() => onStartLearning(stats.nextIncompleteId)}
+                    onClick={onOpenArena}
                     className="h-11 px-6 text-[15px] font-medium gap-2 sqa-btn-press"
+                  >
+                    <Zap className="h-4 w-4" />
+                    <span>Ôn thi cấp tốc hôm nay</span>
+                  </Button>
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    onClick={() => onStartLearning(stats.nextIncompleteId)}
+                    className="h-11 px-5 text-[15px] font-medium gap-2 sqa-btn-press"
                   >
                     <span>{primaryCtaLabel}</span>
                     <ArrowRight className="h-4 w-4" />
                   </Button>
                   <Button
                     size="lg"
-                    variant="outline"
+                    variant="ghost"
                     onClick={() => onOpenTextbook(1)}
-                    className="h-11 px-6 text-[15px] font-medium gap-2 sqa-btn-press"
+                    className="h-11 px-4 text-sm font-medium gap-2 text-muted-foreground hover:text-foreground"
                   >
                     <FileText className="h-4 w-4 text-primary" />
-                    <span>Xem giáo trình 394 slide</span>
+                    <span>Giáo trình 394 slide</span>
                   </Button>
                 </div>
 
@@ -194,7 +222,9 @@ export function CourseOverview({
                     <span>
                       {COURSE_CHAPTERS.length} chương · {ALL_SECTIONS.length} bài nhỏ · {TOTAL_QUIZZES} quiz · {TOTAL_ESSAYS} tự luận
                     </span>
-                    <span className="text-primary font-semibold">{stats.percent}%</span>
+                    <span className="text-primary font-semibold">
+                      {rankTitle} · {xp} XP
+                    </span>
                   </div>
                   <Progress value={stats.percent} className="h-1.5" />
                 </div>
@@ -349,7 +379,7 @@ export function CourseOverview({
               <div className="space-y-2 max-w-2xl">
                 <p className="font-mono text-xs uppercase text-primary">Lộ trình học phần</p>
                 <h2 className="text-2xl sm:text-4xl font-semibold tracking-tight text-foreground">
-                  Bảy chương theo đúng cấu trúc bài giảng.{" "}
+                  Tám chương bám sát đề thi cuối kỳ.{" "}
                   <span className="text-muted-foreground font-normal">
                     Mỗi phần nhỏ đều có kiểm tra kiến thức.
                   </span>
@@ -405,15 +435,27 @@ export function CourseOverview({
                         <p className="text-sm text-muted-foreground leading-relaxed">
                           {chapter.summary}
                         </p>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => onOpenTextbook(parseSlideRange(chapter.slideRange).start)}
-                          className="shrink-0 h-8 text-xs gap-1.5 sqa-btn-press"
-                        >
-                          <FileText className="h-3.5 w-3.5 text-primary" />
-                          <span>Mở {chapter.slideRange}</span>
-                        </Button>
+                        {chapter.id <= 7 ? (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => onOpenTextbook(parseSlideRange(chapter.slideRange).start)}
+                            className="shrink-0 h-8 text-xs gap-1.5 sqa-btn-press"
+                          >
+                            <FileText className="h-3.5 w-3.5 text-primary" />
+                            <span>Mở {chapter.slideRange}</span>
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={onOpenArena}
+                            className="shrink-0 h-8 text-xs gap-1.5 border-primary/45 text-primary sqa-btn-press"
+                          >
+                            <Zap className="h-3.5 w-3.5" />
+                            <span>Luyện thi Chương 8</span>
+                          </Button>
+                        )}
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         {chapter.sections.map((sec) => {

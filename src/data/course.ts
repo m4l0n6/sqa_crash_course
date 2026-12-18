@@ -6,6 +6,7 @@ import { chapter4 } from "./chapters/chapter4"
 import { chapter5 } from "./chapters/chapter5"
 import { chapter6 } from "./chapters/chapter6"
 import { chapter7 } from "./chapters/chapter7"
+import { chapter8 } from "./chapters/chapter8"
 import { EXPAND_PART_1 } from "./assessments/expandPart1"
 import { EXPAND_PART_2 } from "./assessments/expandPart2"
 
@@ -41,6 +42,7 @@ const RAW_CHAPTERS: Chapter[] = [
   chapter5,
   chapter6,
   chapter7,
+  chapter8,
 ]
 
 export const COURSE_CHAPTERS: ResolvedChapter[] = RAW_CHAPTERS.map((chapter) => ({
@@ -137,6 +139,18 @@ export const GLOSSARY_ITEMS: GlossaryItem[] = [
     chapter: "Chương 7",
     definition:
       "Từ đáy lên đỉnh: Unit/Component Tests (JUnit) → Acceptance/API Tests (Postman) → GUI Tests (Selenium) → Manual Tests.",
+  },
+  {
+    term: "ISO 9001 vs ISO/IEC 25010 & IEEE 730/829/1028",
+    chapter: "Chương 8",
+    definition:
+      "ISO 9001 đánh giá hệ thống quản lý chất lượng (hướng quy trình). ISO/IEC 25010 đánh giá chất lượng sản phẩm (8 đặc tính: Chức năng, Hiệu năng, Tương thích, Sử dụng, Tin cậy, Bảo mật, Bảo trì, Khả chuyển). IEEE 730 = SQAP, IEEE 829 = Tài liệu kiểm thử, IEEE 1028 = Rà soát.",
+  },
+  {
+    term: "CMMI (5 mức) & Chứng chỉ ISTQB",
+    chapter: "Chương 8",
+    definition:
+      "CMMI: 1. Initial (tự phát) → 2. Managed (cấp dự án) → 3. Defined (cấp tổ chức) → 4. Quantitatively Managed (định lượng thống kê) → 5. Optimizing (tối ưu liên tục). ISTQB: Foundation (CTFL) → Advanced (CTAL) → Expert (CTEL).",
   },
 ]
 

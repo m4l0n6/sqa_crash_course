@@ -47,10 +47,12 @@ const INTRO_CHAPTER: SlideChapterNode = {
   ],
 }
 
+const PDF_CHAPTERS = COURSE_CHAPTERS.filter((c) => c.id <= 7)
+
 export const SLIDE_CHAPTER_INDEX: SlideChapterNode[] = [
   INTRO_CHAPTER,
-  ...COURSE_CHAPTERS.map((chapter, chIdx) => {
-    const isLastChapter = chIdx === COURSE_CHAPTERS.length - 1
+  ...PDF_CHAPTERS.map((chapter, chIdx) => {
+    const isLastChapter = chIdx === PDF_CHAPTERS.length - 1
     const chRange = parseSlideRange(chapter.slideRange)
     const chapterEnd = isLastChapter ? Math.max(chRange.end, TEXTBOOK_TOTAL_SLIDES) : chRange.end
 

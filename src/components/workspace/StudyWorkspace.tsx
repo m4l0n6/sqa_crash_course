@@ -17,6 +17,7 @@ import {
   Sun,
   Target,
   Unlock,
+  Zap,
 } from "lucide-react"
 import {
   ALL_SECTIONS,
@@ -94,6 +95,8 @@ interface StudyWorkspaceProps {
   }
   getSectionProgress: (sectionId: string) => SectionProgress
   isSectionUnlocked: (sectionId: string) => boolean
+  xp: number
+  rankLevel: number
   isDark: boolean
   onToggleTheme: () => void
   onSelectSection: (sectionId: string) => void
@@ -106,6 +109,7 @@ interface StudyWorkspaceProps {
   onToggleSelfCheck: (sectionId: string, essayId: string, rubricIdx: number, checked: boolean) => void
   onResetAllProgress: () => void
   onOpenTextbook: (slide?: number) => void
+  onOpenArena: () => void
   onBackHome: () => void
 }
 
@@ -114,6 +118,8 @@ export function StudyWorkspace({
   stats,
   getSectionProgress,
   isSectionUnlocked,
+  xp,
+  rankLevel,
   isDark,
   onToggleTheme,
   onSelectSection,
@@ -126,6 +132,7 @@ export function StudyWorkspace({
   onToggleSelfCheck,
   onResetAllProgress,
   onOpenTextbook,
+  onOpenArena,
   onBackHome,
 }: StudyWorkspaceProps) {
   const [searchQuery, setSearchQuery] = useState("")
@@ -441,7 +448,22 @@ export function StudyWorkspace({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => onOpenTextbook(getStartSlideForSection(currentSection.id))}
+              onClick={onOpenArena}
+              className="h-9 gap-1.5 text-xs border-primary/45 text-primary hover:bg-primary/10 sqa-btn-press"
+            >
+              <Zap className="h-3.5 w-3.5" />
+              <span className="hidden md:inline">Ôn thi (L{rankLevel} · {xp} XP)</span>
+              <span className="md:hidden">Ôn thi</span>
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                onOpenTextbook(
+                  currentSection.chapterId <= 7 ? getStartSlideForSection(currentSection.id) : 1
+                )
+              }
               className="h-9 gap-1.5 text-xs sqa-btn-press"
             >
               <FileText className="h-3.5 w-3.5 text-primary" />
@@ -513,25 +535,31 @@ export function StudyWorkspace({
                 <Badge className="bg-primary text-primary-foreground font-mono text-xs">
                   {currentChapter.code} · Mục {currentSection.code}
                 </Badge>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      type="button"
-                      onClick={() => onOpenTextbook(getStartSlideForSection(currentSection.id))}
-                      className="cursor-pointer"
-                    >
-                      <Badge
-                        variant="outline"
-                        className="font-mono text-xs gap-1 hover:border-primary hover:text-primary transition-colors"
+                {currentSection.chapterId <= 7 ? (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        onClick={() => onOpenTextbook(getStartSlideForSection(currentSection.id))}
+                        className="cursor-pointer"
                       >
-                        <FileText className="h-3 w-3" /> {currentSection.slideRange}
-                      </Badge>
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent className="text-xs">
-                    Nhấn để mở giáo trình gốc tại Slide {getStartSlideForSection(currentSection.id)}
-                  </TooltipContent>
-                </Tooltip>
+                        <Badge
+                          variant="outline"
+                          className="font-mono text-xs gap-1 hover:border-primary hover:text-primary transition-colors"
+                        >
+                          <FileText className="h-3 w-3" /> {currentSection.slideRange}
+                        </Badge>
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent className="text-xs">
+                      Nhấn để mở giáo trình gốc tại Slide {getStartSlideForSection(currentSection.id)}
+                    </TooltipContent>
+                  </Tooltip>
+                ) : (
+                  <Badge variant="outline" className="font-mono text-xs gap-1">
+                    <FileText className="h-3 w-3" /> {currentSection.slideRange}
+                  </Badge>
+                )}
                 <Badge variant="secondary" className="font-mono text-xs gap-1">
                   <Clock className="h-3 w-3" /> ~{currentSection.durationMin} phút
                 </Badge>
